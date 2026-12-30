@@ -1,0 +1,9 @@
+Rules = [
+  IsComplete "question",
+  ColumnLength "question" > 0,
+  IsComplete "answer",
+  ColumnLength "answer" > 0,
+  IsUnique "ticket_id",
+  ColumnValues "category" in ["billing", "delivery", "support"],
+  RowCount >= 100
+]
