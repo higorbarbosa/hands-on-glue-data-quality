@@ -23,7 +23,7 @@ for batch in ("valid", "null", "duplicate", "invalid"):
     print(" ", output["key"], "|", job["ExecutionTime"], "s",
           "| passed", sum(r["Result"] == "PASS" for r in rules), "/", len(rules))
     for rule in rules:
-        if rule["Result"] != "PASS" or "RowCount" in rule["Name"]:
-            print(" ", rule["Result"], rule["Name"], rule.get("EvaluatedMetrics"))
+        if rule["Result"] != "PASS" or "RowCount" in rule.get("EvaluatedRule",""):
+            print(" ", rule["Result"], rule["Name"], rule.get("EvaluatedRule"), rule.get("EvaluatedMetrics"))
     if "message" in output:
         print("  SNS MessageId", output["message"])
