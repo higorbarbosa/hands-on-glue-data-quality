@@ -17,8 +17,8 @@ aws glue delete-database --name dataguard
 echo "Rules, crawler and catalog entries removed."
 for s in valid null invalid duplicate; do
   aws s3 rm "s3://$B/incoming/tickets/batch=$s/dataset-$s.csv"
-  for p in quarantine trusted; do
-    aws s3 rm "s3://$B/$p/dataset-$s.csv"
-  done
+  dest=quarantine
+  if [ "$s" = valid ]; then dest=trusted; fi
+  aws s3 rm "s3://$B/$dest/dataset-$s.csv"
 done
 aws s3 rb "s3://$B"

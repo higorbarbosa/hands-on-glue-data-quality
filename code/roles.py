@@ -17,7 +17,10 @@ def arn(service, resource):
 
 
 def allow(actions, resource="*"):
-    return dict(Effect="Allow", Action=actions.split(), Resource=resource)
+    statement = dict(Effect="Allow", Action=actions.split(), Resource=resource)
+    if actions.startswith("s3:"):
+        statement["Condition"] = {"StringEquals": {"s3:ResourceAccount": account}}
+    return statement
 
 
 def policy(*statements):
