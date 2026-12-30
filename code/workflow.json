@@ -1,0 +1,75 @@
+{
+  "StartAt": "Evaluate",
+  "TimeoutSeconds": 780,
+  "States": {
+    "Evaluate": {
+      "Type": "Task",
+      "Resource": "arn:aws:lambda:us-east-1:ACCOUNT_ID:function:DataGuard",
+      "Parameters": {
+        "action": "start",
+        "batch.$": "$.batch"
+      },
+      "Next": "Wait for Glue"
+    },
+    "Wait for Glue": {
+      "Type": "Wait",
+      "Seconds": 20,
+      "Next": "Read results"
+    },
+    "Read results": {
+      "Type": "Task",
+      "Resource": "arn:aws:lambda:us-east-1:ACCOUNT_ID:function:DataGuard",
+      "Parameters": {
+        "action": "check",
+        "batch.$": "$.batch",
+        "run.$": "$.run"
+      },
+      "ResultPath": "$.report",
+      "Next": "Quality gate"
+    },
+    "Quality gate": {
+      "Type": "Choice",
+      "Choices": [
+        {
+          "Variable": "$.report.status",
+          "StringEquals": "WAIT",
+          "Next": "Wait for Glue"
+        },
+        {
+          "Variable": "$.report.status",
+          "StringEquals": "trusted",
+          "Next": "Publish trusted"
+        },
+        {
+          "Variable": "$.report.status",
+          "StringEquals": "quarantine",
+          "Next": "Quarantine and notify"
+        }
+      ],
+      "Default": "Unexpected result"
+    },
+    "Publish trusted": {
+      "Type": "Task",
+      "Resource": "arn:aws:lambda:us-east-1:ACCOUNT_ID:function:DataGuard",
+      "Parameters": {
+        "action": "trusted",
+        "batch.$": "$.batch",
+        "run.$": "$.run"
+      },
+      "End": true
+    },
+    "Quarantine and notify": {
+      "Type": "Task",
+      "Resource": "arn:aws:lambda:us-east-1:ACCOUNT_ID:function:DataGuard",
+      "Parameters": {
+        "action": "quarantine",
+        "batch.$": "$.batch",
+        "run.$": "$.run"
+      },
+      "End": true
+    },
+    "Unexpected result": {
+      "Type": "Fail"
+    }
+  }
+}
